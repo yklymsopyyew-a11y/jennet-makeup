@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jennet Makeup stilist</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#faf5f7;color:#2b2126;margin:0;padding:16px}
+    .card{max-width:480px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    h1{margin:0 0 6px;font-size:22px}
+    p.sub{margin:0 0 14px;color:#6e5a63;font-size:14px}
+    label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px}
+    input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #e2d4da;font-size:15px;box-sizing:border-box;font-family:Arial,sans-serif}
+    .pink-box{margin-top:14px;background:#ffd6e7;border:1px solid #f29ec2;color:#6d163d;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:bold;line-height:1.45}
+    .pink-box a{color:#6d163d;text-decoration:underline}
+    .main{background:#b84a78;color:#fff;border:none;font-weight:bold;margin-top:14px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+    .clear{width:auto;padding:8px 14px;font-size:13px;background:#ffe5ee;color:#8b1e48;border:1px solid #e6a8bf;font-weight:bold}
+    .item{background:#fdf7f9;border:1px solid #f0dfe6;border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Jennet Makeup stilist</h1>
+    <p class="sub">Hyzmaty saýlaň, wagtyny belläň we SMS arkaly ýazga ýazylyň.</p>
+
+    <label>Müşderiniň ady</label>
+    <input id="name" placeholder="Mysal: Aýsoltan Amanowa" />
+
+    <label>Hyzmat</label>
+    <select id="service">
+      <option>Saç boýamak — 70 manat</option>
+      <option>Saçy ütüklemek (ukladka) — 70 manat</option>
+      <option>Saç kesim — 30-50 manat</option>
+      <option>Ýüz arassalamak (sapakda) — 50 manat</option>
+      <option>Ýüz arassalamak (balda) — 60 manat</option>
+      <option>Ýüz çistga (bugda) — 150 manat</option>
+      <option>Öýme makiaj — 250 manat</option>
+      <option>Saç makiaj — 300 manat</option>
+    </select>
+
+    <label>Sene we wagt</label>
+    <input id="dt" type="datetime-local" />
+
+    <div class="pink-box">
+      Öýe barmaly bolsa, baha hem artýar, hemem jaň edäýiň: <a href="tel:+99363632772">+99363632772</a>
+    </div>
+
+    <button class="main" type="button" onclick="sendSms()">Telefona SMS ugrat</button>
+
+    <div class="top">
+      <strong>Ýazga alnanlar</strong>
+      <button class="clear" type="button" onclick="clearList()">Arassala</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+<script>
+const PHONE = "+99363632772";
+const KEY = "jennet_v5";
+
+function draw(){
+  const arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+  const el = document.getElementById("list");
+  el.innerHTML = arr.length ? arr.map(x =>
+    `<div class="item"><b>${x.name}</b> — ${x.service}<br>${x.dt}</div>`
+  ).join("") : "<div class='item'>Boş</div>";
+}
+
+function clearList(){
+  localStorage.removeItem(KEY);
+  draw();
+}
+
+function sendSms(){
+  const name = document.getElementById("name").value.trim();
+  const service = document.getElementById("service").value;
+  const dt = document.getElementById("dt").value;
+  if(!name || !dt){ alert("Ady we wagty ýazyň."); return; }
+  const arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+  arr.unshift({name,service,dt});
+  localStorage.setItem(KEY, JSON.stringify(arr));
+  draw();
+  const msg = `Salam Jennet Makeup stilist! Adym: ${name}, Hyzmat: ${service}, Wagt: ${dt}. Etýän işime göra baha alýaryn.`;
+  const sep = /iPad|iPhone|iPod/.test(navigator.userAgent) ? "&" : "?";
+  location.href = `sms:${PHONE}${sep}body=${encodeURIComponent(msg)}`;
+}
+draw();
+</script>
+</body>
+</html>
